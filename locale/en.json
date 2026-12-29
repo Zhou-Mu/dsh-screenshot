@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Screenshot",
+    "description": "Capture a region or a window on Windows, annotate it with rectangles, ellipses, arrows, brush strokes, text, mosaic, or crop, then attach it to the current chat, copy it to the clipboard, or save it as PNG. Screenshots are processed locally. In an open conversation, the plugin adds a screenshot button to the composer toolbar; images are not sent until you add them to a message. No button is shown before a session is open."
+  }
+}

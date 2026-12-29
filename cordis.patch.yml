@@ -1,0 +1,7 @@
+- insert:
+    - id: dsh-screenshot
+      name: '@local/dsh-screenshot'
+      config:
+        saveDir: 'E:\dsh\screenshots'
+        tempDir: 'E:\dsh\.dsh-screenshot-tmp'
+        hotkey: 'Alt+Shift+A'
