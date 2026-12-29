@@ -286,7 +286,7 @@ window.__ModuleLoader__.load({
   background: var(--dsw-alias-bg-layer-2);
   color: var(--dsw-alias-label-primary);
 }
-.dshshot-tool[aria-pressed=\"true\"] {
+.dshshot-tool[aria-pressed=\u0022true\u0022] {
   border-color: var(--dsw-alias-brand-primary);
   background: color-mix(in srgb, var(--dsw-alias-brand-primary) 10%, transparent);
   color: var(--dsw-alias-label-primary);
@@ -358,9 +358,9 @@ window.__ModuleLoader__.load({
   line-height: 18px;
   overflow-wrap: anywhere;
 }
-.dshshot-status-text[data-kind=\"error\"] { color: var(--dsw-alias-state-error-primary); }
-.dshshot-status-text[data-kind=\"success\"] { color: var(--dsw-alias-state-success-primary); }
-.dshshot-status-text[data-kind=\"warn\"] { color: var(--dsw-alias-state-warn-primary); }
+.dshshot-status-text[data-kind=\u0022error\u0022] { color: var(--dsw-alias-state-error-primary); }
+.dshshot-status-text[data-kind=\u0022success\u0022] { color: var(--dsw-alias-state-success-primary); }
+.dshshot-status-text[data-kind=\u0022warn\u0022] { color: var(--dsw-alias-state-warn-primary); }
 .dshshot-link {
   padding: 0;
   border: 0;
@@ -453,7 +453,7 @@ window.__ModuleLoader__.load({
   line-height: 20px;
   overflow-wrap: anywhere;
 }
-.dshshot-toast[data-kind=\"error\"] { border-color: var(--dsw-alias-state-error-primary); }
+.dshshot-toast[data-kind=\u0022error\u0022] { border-color: var(--dsw-alias-state-error-primary); }
 .dshshot-toast button {
   flex: none;
   width: 24px;
@@ -1056,7 +1056,7 @@ window.__ModuleLoader__.load({
         strokeTwice(g, a.width, trace)
       } else if (a.type === 'text') {
         g.save()
-        g.font = '600 ' + a.size + 'px \"Microsoft YaHei UI\", \"Segoe UI\", \"PingFang SC\", sans-serif'
+        g.font = '600 ' + a.size + 'px \u0022Microsoft YaHei UI\u0022, \u0022Segoe UI\u0022, \u0022PingFang SC\u0022, sans-serif'
         g.textBaseline = 'top'
         g.lineJoin = 'round'
         g.strokeStyle = HALO
