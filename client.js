@@ -4,7 +4,7 @@ window.__ModuleLoader__.load({
     const React = require('react')
     const ReactDOM = require('react-dom')
     const h = React.createElement
-    const { useState, useRef, useEffect, useLayoutEffect, useSyncExternalStore } = React
+    const { useState, useRef, useEffect, useLayoutEffect, useSyncExternalStore, useId } = React
     const NS = 'dshScreenshot'
     const API = '/api/dsh-screenshot'
     const ACCENT = '#e53935'
@@ -80,6 +80,38 @@ window.__ModuleLoader__.load({
       'error.messageImagesTooLarge': 'This message would exceed the total image limit of {size}.',
       'error.unsupportedImageType': 'This session does not accept PNG images.',
       'error.unexpected': 'The screenshot plugin hit an unexpected problem.',
+      'settings.title': 'Keyboard shortcut',
+      'settings.description': 'Take a screenshot from any app without switching to DSH first.',
+      'settings.enabled': 'Enable global shortcut',
+      'settings.enabledHint': 'Turn off to take screenshots only from the button in the chat input.',
+      'settings.shortcutLabel': 'Shortcut',
+      'settings.shortcutHint': 'Type a combination such as Alt+Shift+B, or click Record and press it. Use Ctrl, Alt, Shift, or Win plus a letter, number, F1–F24, or Space. Recording temporarily pauses shortcuts.',
+      'settings.capturePlaceholder': 'e.g. Alt+Shift+B',
+      'settings.recordingPlaceholder': 'Press a shortcut… (Esc cancels)',
+      'settings.record': 'Record',
+      'settings.cancelRecording': 'Cancel recording',
+      'settings.disabledPlaceholder': 'Global shortcut is off',
+      'settings.needModifier': 'Include at least one modifier: Ctrl, Alt, Shift, or Win.',
+      'settings.unsupportedKey': 'Use a letter, number, F1–F24, or Space.',
+      'settings.invalidFormat': 'Enter a valid combination such as Alt+Shift+A: modifiers plus a letter, number, F1–F24, or Space.',
+      'settings.invalidShortcut': 'The saved shortcut is not valid. Enter a new valid combination and save, or turn the switch off and save to clear it.',
+      'settings.resetDefault': 'Reset to default',
+      'settings.save': 'Save',
+      'settings.saving': 'Saving…',
+      'settings.saved': 'Saved. The new shortcut is active.',
+      'settings.savedOff': 'Saved. Global shortcut is off.',
+      'settings.saveFailed': 'Could not save the shortcut. Check the connection and try again.',
+      'settings.loadFailed': 'Could not load shortcut settings.',
+      'settings.retry': 'Retry',
+      'settings.loading': 'Loading…',
+      'settings.readOnly': 'This profile does not allow shortcut settings to be saved.',
+      'settings.current': 'Current: {hotkey}',
+      'settings.currentOff': 'Global shortcut is currently off.',
+      'settings.registerFailed': 'Windows could not register this shortcut. Another app may be using it; choose a different combination.',
+      'settings.registerUnavailable': 'The shortcut is saved, but the screenshot helper is unavailable, so it cannot be registered here.',
+      'settings.statusPending': 'Waiting for DSH to register the shortcut…',
+      'settings.applying': 'Applying the shortcut…',
+      'settings.applyPending': 'Saved, but DSH has not confirmed the new shortcut yet. Refresh the plugin page to check its status.',
     }
     const zh = {
       'button.tooltip': '截图：拖拽选区或单击窗口',
@@ -151,6 +183,38 @@ window.__ModuleLoader__.load({
       'error.messageImagesTooLarge': '加上这张图片后将超过单条消息的图片总大小上限 {size}。',
       'error.unsupportedImageType': '当前会话不接受 PNG 图片。',
       'error.unexpected': '截图插件遇到意外问题。',
+      'settings.title': '全局快捷键',
+      'settings.description': '在任意应用中直接唤起截图，无需先切换到 DSH。',
+      'settings.enabled': '启用全局快捷键',
+      'settings.enabledHint': '关闭后仍可使用对话输入区的截图按钮。',
+      'settings.shortcutLabel': '快捷键',
+      'settings.shortcutHint': '直接输入组合键（如 Alt+Shift+B），或点击「录制」后按下按键。需包含 Ctrl、Alt、Shift 或 Win，以及字母、数字、F1–F24 或空格；录制时会暂时暂停快捷键。',
+      'settings.capturePlaceholder': '例如 Alt+Shift+B',
+      'settings.recordingPlaceholder': '请按下快捷键…（Esc 取消）',
+      'settings.record': '录制',
+      'settings.cancelRecording': '取消录制',
+      'settings.disabledPlaceholder': '全局快捷键已关闭',
+      'settings.needModifier': '请至少按住一个修饰键：Ctrl、Alt、Shift 或 Win。',
+      'settings.unsupportedKey': '请使用字母、数字、F1–F24 或空格。',
+      'settings.invalidFormat': '请输入有效的组合键，例如 Alt+Shift+A：修饰键加字母、数字、F1–F24 或空格。',
+      'settings.invalidShortcut': '当前保存的快捷键无效。请输入新的有效组合键并保存，或关闭开关后保存以清除。',
+      'settings.resetDefault': '恢复默认',
+      'settings.save': '保存',
+      'settings.saving': '正在保存…',
+      'settings.saved': '已保存，新快捷键已生效。',
+      'settings.savedOff': '已保存，全局快捷键已关闭。',
+      'settings.saveFailed': '保存快捷键失败，请检查连接后重试。',
+      'settings.loadFailed': '加载快捷键设置失败。',
+      'settings.retry': '重试',
+      'settings.loading': '正在加载…',
+      'settings.readOnly': '当前配置不允许保存快捷键设置。',
+      'settings.current': '当前：{hotkey}',
+      'settings.currentOff': '全局快捷键当前已关闭。',
+      'settings.registerFailed': 'Windows 无法注册该快捷键，可能已被其他应用占用，请换一个组合键。',
+      'settings.registerUnavailable': '快捷键已保存，但截图助手不可用，当前环境无法注册它。',
+      'settings.statusPending': '正在等待 DSH 注册快捷键…',
+      'settings.applying': '正在应用快捷键…',
+      'settings.applyPending': '已保存，但 DSH 尚未确认新快捷键生效，请刷新插件页面后检查状态。',
     }
 
     const css = `
@@ -469,6 +533,220 @@ window.__ModuleLoader__.load({
   cursor: pointer;
 }
 .dshshot-toast button:hover { background: var(--dsw-alias-bg-base); color: var(--dsw-alias-label-primary); }
+.dshshot-settings {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  color: var(--dsw-alias-label-primary);
+}
+.dshshot-settings-title {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--dsw-alias-label-primary);
+}
+.dshshot-settings-description {
+  margin: 0 0 10px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+.dshshot-settings-current {
+  margin: 0 0 10px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.dshshot-settings-readonly {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.dshshot-settings-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+.dshshot-settings-toggle-copy { min-width: 0; }
+.dshshot-settings-label {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+  color: var(--dsw-alias-label-primary);
+}
+.dshshot-settings-hint {
+  margin: 2px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.dshshot-settings-switch {
+  box-sizing: border-box;
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 20px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  corner-shape: round;
+  background: var(--dsw-alias-border-l3);
+  cursor: pointer;
+}
+.dshshot-settings-switch[aria-checked="true"] { background: var(--dsw-alias-brand-primary); }
+.dshshot-settings-switch:disabled { opacity: 0.5; cursor: default; }
+.dshshot-settings-switch-thumb {
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  corner-shape: round;
+  background: var(--dsw-alias-switch-thumb);
+  transition: transform 120ms ease, background 120ms ease;
+}
+.dshshot-settings-switch[aria-checked="true"] .dshshot-settings-switch-thumb {
+  transform: translateX(16px);
+  background: var(--dsw-alias-label-primary-foreground);
+}
+.dshshot-settings-field {
+  padding: 12px 0;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+.dshshot-settings-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+}
+.dshshot-settings-input {
+  flex: 1 1 220px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 12px;
+  border: 0.5px solid var(--dsw-alias-border-l4);
+  border-radius: 8px;
+  background: var(--dsw-alias-bg-layer-3);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  outline: none;
+  cursor: text;
+}
+.dshshot-settings-input[data-recording="true"] {
+  border-color: var(--dsw-alias-brand-primary);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dsw-alias-brand-primary) 16%, transparent);
+}
+.dshshot-settings-input::placeholder { color: var(--dsw-alias-label-tertiary); }
+.dshshot-settings-input[readonly] { cursor: default; }
+.dshshot-settings-input:disabled { color: var(--dsw-alias-label-tertiary); cursor: default; opacity: 0.65; }
+.dshshot-settings-input[aria-invalid="true"] { border-color: var(--dsw-alias-state-error-primary); }
+.dshshot-settings-record {
+  flex: none;
+  box-sizing: border-box;
+  height: 34px;
+  padding: 0 12px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  cursor: pointer;
+}
+.dshshot-settings-record:hover:not(:disabled) { background: var(--dsw-alias-bg-layer-2); }
+.dshshot-settings-record[aria-pressed="true"] {
+  border-color: var(--dsw-alias-brand-primary);
+  color: var(--dsw-alias-brand-primary);
+}
+.dshshot-settings-record:disabled { opacity: 0.45; cursor: default; }
+.dshshot-settings-link {
+  flex: none;
+  padding: 4px 2px;
+  border: 0;
+  background: transparent;
+  color: var(--dsw-alias-label-secondary);
+  font: inherit;
+  font-size: 12px;
+  line-height: 18px;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+.dshshot-settings-link:hover:not(:disabled) { color: var(--dsw-alias-label-primary); }
+.dshshot-settings-link:disabled { opacity: 0.45; cursor: default; }
+.dshshot-settings-error {
+  margin: 6px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-state-error-primary);
+}
+.dshshot-settings-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+.dshshot-settings-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 0.5px solid var(--dsw-alias-border-l2);
+}
+.dshshot-settings-save {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--dsw-alias-button-primary-fill);
+  color: var(--dsw-alias-label-primary-foreground);
+  font: inherit;
+  font-size: 13px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.dshshot-settings-save:hover:not(:disabled) { background: var(--dsw-alias-button-primary-hover); }
+.dshshot-settings-save:disabled { opacity: 0.4; cursor: default; }
+.dshshot-settings-notice {
+  flex: 1 1 220px;
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--dsw-alias-label-tertiary);
+}
+.dshshot-settings-notice[data-kind="error"] { color: var(--dsw-alias-state-error-primary); }
+.dshshot-settings-notice[data-kind="success"] { color: var(--dsw-alias-state-success-primary); }
+.dshshot-settings-muted {
+  margin: 0;
+  padding: 12px 0;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--dsw-alias-label-secondary);
+}
+.dshshot-settings-switch:focus-visible, .dshshot-settings-input:focus-visible, .dshshot-settings-record:focus-visible, .dshshot-settings-link:focus-visible, .dshshot-settings-save:focus-visible {
+  outline: 2px solid var(--dsw-alias-brand-primary);
+  outline-offset: 2px;
+}
 @media (max-width: 560px) {
   .dshshot-root { padding: 8px; }
   .dshshot-panel { width: calc(100vw - 16px); height: calc(100vh - 16px); }
@@ -479,6 +757,7 @@ window.__ModuleLoader__.load({
 }
 @media (prefers-reduced-motion: reduce) {
   .dshshot-trigger { transition: none; }
+  .dshshot-settings-switch-thumb { transition: none; }
 }
 `
 
@@ -588,6 +867,467 @@ window.__ModuleLoader__.load({
       return Math.max(1, Math.round(bytes / 1024)) + ' KB'
     }
 
+    const DEFAULT_HOTKEY = 'Alt+Shift+A'
+
+    function captureShortcutFromEvent(event) {
+      if (event.key === 'Escape' || event.key === 'Tab') return { cancel: true }
+      if (event.key === 'Shift' || event.key === 'Control' || event.key === 'Alt' || event.key === 'Meta' || event.key === 'OS') {
+        return { modifierOnly: true }
+      }
+      const code = typeof event.code === 'string' ? event.code : ''
+      const key = typeof event.key === 'string' ? event.key : ''
+      let token = ''
+      const letter = /^Key([A-Z])$/.exec(code)
+      if (letter) token = /^[a-zA-Z]$/.test(key) ? key.toUpperCase() : letter[1]
+      if (!token) {
+        const digit = /^Digit([0-9])$/.exec(code) || /^Numpad([0-9])$/.exec(code)
+        if (digit) token = /^[0-9]$/.test(key) ? key : digit[1]
+      }
+      if (!token) {
+        const fn = /^F([1-9]|1[0-9]|2[0-4])$/.exec(code) || /^F([1-9]|1[0-9]|2[0-4])$/.exec(key.toUpperCase())
+        if (fn) token = 'F' + fn[1]
+      }
+      if (!token && (code === 'Space' || key === ' ')) token = 'Space'
+      if (!token) return { error: 'unsupported' }
+      const modifiers = []
+      if (event.ctrlKey) modifiers.push('Ctrl')
+      if (event.altKey) modifiers.push('Alt')
+      if (event.shiftKey) modifiers.push('Shift')
+      if (event.metaKey) modifiers.push('Win')
+      if (modifiers.length === 0) return { error: 'modifier' }
+      return { value: modifiers.concat(token).join('+') }
+    }
+
+    function normalizeShortcutText(text) {
+      if (typeof text !== 'string') return null
+      const trimmed = text.trim()
+      if (trimmed === '') return { value: '', enabled: false }
+      const parts = trimmed.split('+').map(function (part) { return part.trim() })
+      if (parts.length < 2 || parts.some(function (part) { return part === '' })) return null
+      const modifiers = new Set()
+      let token = ''
+      for (let index = 0; index < parts.length; index += 1) {
+        const part = parts[index]
+        const lower = part.toLowerCase()
+        let modifier = ''
+        if (lower === 'ctrl' || lower === 'control') modifier = 'Ctrl'
+        else if (lower === 'alt') modifier = 'Alt'
+        else if (lower === 'shift') modifier = 'Shift'
+        else if (lower === 'win' || lower === 'windows') modifier = 'Win'
+        if (modifier !== '') {
+          modifiers.add(modifier)
+          continue
+        }
+        if (index !== parts.length - 1 || token !== '') return null
+        if (/^[a-z0-9]$/i.test(part)) token = part.toUpperCase()
+        else if (/^f([1-9]|1\d|2[0-4])$/i.test(part)) token = part.toUpperCase()
+        else if (lower === 'space') token = 'Space'
+        else return null
+      }
+      if (modifiers.size === 0 || token === '') return null
+      return {
+        value: ['Ctrl', 'Alt', 'Shift', 'Win'].filter(function (item) { return modifiers.has(item) }).concat(token).join('+'),
+        enabled: true,
+      }
+    }
+
+    function readSettledSettings(predicate, timeoutMs) {
+      const deadline = Date.now() + timeoutMs
+      const attempt = async function (last) {
+        if (Date.now() >= deadline) return { value: last, settled: false }
+        try {
+          const value = await jsonPost(API + '/settings', { action: 'read' })
+          if (value && predicate(value)) return { value: value, settled: true }
+          last = value || last
+        } catch (error) { /* the Host may be restarting the plugin after a save */ }
+        await new Promise(function (resolve) { setTimeout(resolve, 220) })
+        return attempt(last)
+      }
+      return attempt(null)
+    }
+
+    function ShortcutSettings(props) {
+      const t = props.t
+      const idBase = useId().replace(/:/g, '')
+      const inputId = 'dshshot-shortcut-input-' + idBase
+      const inputHintId = 'dshshot-shortcut-hint-' + idBase
+      const inputErrorId = 'dshshot-shortcut-error-' + idBase
+      const enabledHintId = 'dshshot-settings-enabled-hint-' + idBase
+      const [loading, setLoading] = useState(true)
+      const [loadError, setLoadError] = useState(false)
+      const [data, setData] = useState(null)
+      const [draft, setDraft] = useState('')
+      const [enabled, setEnabled] = useState(false)
+      const [recording, setRecording] = useState(false)
+      const [captureError, setCaptureError] = useState('')
+      const [saving, setSaving] = useState(false)
+      const [saveError, setSaveError] = useState('')
+      const [notice, setNotice] = useState(null)
+      const aliveRef = useRef(true)
+      const seqRef = useRef(0)
+      const inputRef = useRef(null)
+      const nativeRecordQueue = useRef(Promise.resolve())
+      const hostRecordQueue = useRef(Promise.resolve())
+      const shortcuts = props.shortcuts
+
+      const queueNativeRecording = function (active) {
+        if (!shortcuts || typeof shortcuts.recording !== 'function') return Promise.resolve()
+        nativeRecordQueue.current = nativeRecordQueue.current.then(function () {
+          return Promise.resolve(shortcuts.recording(active)).catch(function () {})
+        }, function () { return Promise.resolve() })
+        return nativeRecordQueue.current
+      }
+
+      const queueHostRecording = function (active) {
+        hostRecordQueue.current = hostRecordQueue.current.then(function () {
+          return jsonPost(API + '/settings', { action: active ? 'record-start' : 'record-stop' }).catch(function () {})
+        }, function () { return Promise.resolve() })
+        return hostRecordQueue.current
+      }
+
+      const applySnapshot = function (value) {
+        setData(value)
+        setDraft(value.valid ? value.hotkey : '')
+        setEnabled(value.valid ? value.enabled : false)
+      }
+
+      const load = async function () {
+        const seq = ++seqRef.current
+        setLoading(true)
+        setLoadError(false)
+        setSaveError('')
+        setNotice(null)
+        const result = await readSettledSettings(function (value) {
+          return !value.valid || !value.enabled || value.status === 'ok' || value.status === 'error' || value.status === 'unavailable'
+        }, 2400)
+        if (!aliveRef.current || seq !== seqRef.current) return
+        if (!result.value || typeof result.value.hotkey !== 'string') {
+          setLoading(false)
+          setLoadError(true)
+          return
+        }
+        applySnapshot(result.value)
+        setLoading(false)
+      }
+
+      useEffect(function () {
+        aliveRef.current = true
+        void load()
+        return function () {
+          aliveRef.current = false
+          seqRef.current += 1
+        }
+      }, [])
+
+      useEffect(function () {
+        if (!recording) return undefined
+        void queueNativeRecording(true)
+        void queueHostRecording(true)
+        const keepAlive = setInterval(function () { void queueHostRecording(true) }, 10000)
+        return function () {
+          clearInterval(keepAlive)
+          void queueNativeRecording(false)
+          void queueHostRecording(false)
+        }
+      }, [recording])
+
+      useEffect(function () {
+        if (recording && inputRef.current) {
+          try { inputRef.current.focus() } catch (error) { /* ignore */ }
+        }
+      }, [recording])
+
+      useEffect(function () {
+        if (loading || saving || !data || !data.enabled || data.status !== 'pending') return undefined
+        let cancelled = false
+        let timer = null
+        const poll = async function () {
+          if (cancelled || !aliveRef.current) return
+          try {
+            const value = await jsonPost(API + '/settings', { action: 'read' })
+            if (cancelled || !aliveRef.current) return
+            if (value && value.valid && value.hotkey === data.hotkey && value.enabled === data.enabled) {
+              setData(function (previous) {
+                if (!previous || previous.hotkey !== value.hotkey || previous.enabled !== value.enabled) return previous
+                return value
+              })
+              if (value.status === 'ok') {
+                setNotice(function (previous) {
+                  return previous && previous.kind === 'info' ? { kind: 'success', text: t('settings.saved') } : previous
+                })
+              } else if (value.status === 'error') {
+                setNotice({ kind: 'error', text: t('settings.registerFailed') })
+              } else if (value.status === 'unavailable') {
+                setNotice({ kind: 'error', text: t('settings.registerUnavailable') })
+              }
+              if (value.status !== 'pending') return
+            }
+          } catch (error) { /* the Host may still be restarting; keep polling while pending */ }
+          if (!cancelled && aliveRef.current) timer = setTimeout(poll, 800)
+        }
+        timer = setTimeout(poll, 800)
+        return function () {
+          cancelled = true
+          if (timer !== null) clearTimeout(timer)
+        }
+      }, [data, loading, saving])
+
+      const disabled = loading || saving || !data || !data.configurable
+      const savedValue = data && data.valid && data.enabled ? data.hotkey : ''
+      const parsedDraft = normalizeShortcutText(draft)
+      const draftValue = enabled ? (parsedDraft !== null ? parsedDraft.value : draft.trim()) : ''
+      const dirty = Boolean(data) && (!data.valid || draftValue !== savedValue)
+      const formatError = !recording && Boolean(data) && enabled && draft.trim() !== '' && parsedDraft === null
+      const defaultHotkey = data && typeof data.defaultHotkey === 'string' && data.defaultHotkey !== ''
+        ? data.defaultHotkey
+        : DEFAULT_HOTKEY
+      const currentMessage = captureError || (!recording
+        ? (formatError ? t('settings.invalidFormat') : (data && !data.valid ? t('settings.invalidShortcut') : ''))
+        : '')
+      let footerKind = ''
+      let footerText = ''
+      if (saveError !== '') {
+        footerKind = 'error'
+        footerText = saveError
+      } else if (notice !== null) {
+        footerKind = notice.kind
+        footerText = notice.text
+      } else if (data && data.status === 'error') {
+        footerKind = 'error'
+        footerText = t('settings.registerFailed')
+      } else if (data && data.status === 'unavailable') {
+        footerKind = 'error'
+        footerText = t('settings.registerUnavailable')
+      } else if (data && data.status === 'pending') {
+        footerKind = 'info'
+        footerText = t('settings.statusPending')
+      }
+
+      const clearFeedback = function () {
+        setSaveError('')
+        setNotice(null)
+      }
+
+      const toggleEnabled = function () {
+        if (disabled) return
+        setEnabled(function (previous) { return !previous })
+        setRecording(false)
+        setCaptureError('')
+        clearFeedback()
+      }
+
+      const toggleRecording = function () {
+        if (disabled || !enabled) return
+        if (recording) {
+          setRecording(false)
+          return
+        }
+        setCaptureError('')
+        setRecording(true)
+      }
+
+      const handleDraftChange = function (event) {
+        setDraft(event.target.value)
+        setCaptureError('')
+        clearFeedback()
+      }
+
+      const handleShortcutBlur = function () {
+        if (recording) setRecording(false)
+      }
+
+      const handleShortcutKeyDown = function (event) {
+        if (!recording || disabled || !enabled) return
+        if (event.key === 'Tab') {
+          setRecording(false)
+          return
+        }
+        event.preventDefault()
+        event.stopPropagation()
+        if (event.repeat) return
+        const captured = captureShortcutFromEvent(event)
+        if (captured.modifierOnly) return
+        if (captured.cancel) {
+          setRecording(false)
+          setCaptureError('')
+          return
+        }
+        if (captured.value) {
+          setDraft(captured.value)
+          setRecording(false)
+          setCaptureError('')
+          clearFeedback()
+          return
+        }
+        if (captured.error === 'modifier') setCaptureError(t('settings.needModifier'))
+        else setCaptureError(t('settings.unsupportedKey'))
+      }
+
+      const resetDefault = function () {
+        if (disabled) return
+        setEnabled(true)
+        setDraft(defaultHotkey)
+        setRecording(false)
+        setCaptureError('')
+        clearFeedback()
+      }
+
+      const save = async function () {
+        if (disabled || saving || !dirty) return
+        let desired = ''
+        if (enabled) {
+          const normalized = normalizeShortcutText(draft)
+          if (normalized === null || normalized.value === '') {
+            setCaptureError(t('settings.invalidFormat'))
+            return
+          }
+          desired = normalized.value
+        }
+        const seq = ++seqRef.current
+        setSaving(true)
+        setSaveError('')
+        setNotice(null)
+        let writeError = null
+        try {
+          await jsonPost(API + '/settings', { action: 'write', hotkey: desired })
+        } catch (error) {
+          if (!aliveRef.current || seq !== seqRef.current) return
+          const definite = error && (error.code === 'invalid-hotkey' || error.code === 'settings-unavailable'
+            || error.code === 'write-failed' || error.status === 422)
+          if (definite) {
+            setSaving(false)
+            if (error.code === 'invalid-hotkey') setSaveError(t('settings.invalidFormat'))
+            else if (error.code === 'settings-unavailable') setSaveError(t('settings.readOnly'))
+            else setSaveError(t('settings.saveFailed'))
+            return
+          }
+          writeError = error || new Error('The write response was lost.')
+        }
+        if (!aliveRef.current || seq !== seqRef.current) return
+        setNotice({ kind: 'info', text: t('settings.applying') })
+        const settled = await readSettledSettings(function (value) {
+          if (!value.valid) return false
+          const current = value.enabled ? value.hotkey : ''
+          return current === desired && (desired === '' || value.status === 'ok' || value.status === 'error' || value.status === 'unavailable')
+        }, 6000)
+        if (!aliveRef.current || seq !== seqRef.current) return
+        if (settled.settled && settled.value && settled.value.valid) {
+          applySnapshot(settled.value)
+          if (settled.value.status === 'error') {
+            setNotice({ kind: 'error', text: t('settings.registerFailed') })
+          } else if (settled.value.status === 'unavailable') {
+            setNotice({ kind: 'error', text: t('settings.registerUnavailable') })
+          } else {
+            setNotice({ kind: 'success', text: desired === '' ? t('settings.savedOff') : t('settings.saved') })
+          }
+        } else if (writeError !== null) {
+          setSaving(false)
+          setSaveError(t('settings.saveFailed'))
+          return
+        } else {
+          setData(function (previous) {
+            return Object.assign({}, previous, { hotkey: desired, enabled: desired !== '', valid: true, status: desired === '' ? 'off' : 'pending' })
+          })
+          setDraft(desired)
+          setEnabled(desired !== '')
+          setNotice({ kind: 'info', text: t('settings.applyPending') })
+        }
+        setSaving(false)
+      }
+
+      if (loading) {
+        return h('div', { className: 'dshshot-settings' },
+          h('p', { className: 'dshshot-settings-muted', role: 'status' }, t('settings.loading')))
+      }
+      if (loadError || !data) {
+        return h('div', { className: 'dshshot-settings' },
+          h('p', { className: 'dshshot-settings-muted', role: 'alert' }, t('settings.loadFailed')),
+          h('button', { type: 'button', className: 'dshshot-settings-link', onClick: function () { void load() } }, t('settings.retry')))
+      }
+
+      const describedBy = inputHintId + (currentMessage !== '' ? ' ' + inputErrorId : '')
+      const placeholder = !enabled
+        ? t('settings.disabledPlaceholder')
+        : recording
+          ? t('settings.recordingPlaceholder')
+          : t('settings.capturePlaceholder')
+      return h('div', { className: 'dshshot-settings' },
+        h('h3', { className: 'dshshot-settings-title' }, t('settings.title')),
+        h('p', { className: 'dshshot-settings-description' }, t('settings.description')),
+        h('p', { className: 'dshshot-settings-current', role: 'status' },
+          data.enabled ? t('settings.current', { hotkey: data.hotkey }) : t('settings.currentOff')),
+        data.configurable ? null : h('p', { className: 'dshshot-settings-readonly', role: 'status' }, t('settings.readOnly')),
+        h('div', { className: 'dshshot-settings-toggle-row' },
+          h('div', { className: 'dshshot-settings-toggle-copy' },
+            h('div', { className: 'dshshot-settings-label' }, t('settings.enabled')),
+            h('div', { id: enabledHintId, className: 'dshshot-settings-hint' }, t('settings.enabledHint'))),
+          h('button', {
+            type: 'button',
+            role: 'switch',
+            className: 'dshshot-settings-switch',
+            'aria-checked': enabled ? 'true' : 'false',
+            'aria-label': t('settings.enabled'),
+            'aria-describedby': enabledHintId,
+            disabled: disabled,
+            onClick: toggleEnabled,
+          }, h('span', { className: 'dshshot-settings-switch-thumb', 'aria-hidden': true }))),
+        h('div', { className: 'dshshot-settings-field' },
+          h('label', { className: 'dshshot-settings-label', htmlFor: inputId }, t('settings.shortcutLabel')),
+          h('div', { className: 'dshshot-settings-row' },
+            h('input', {
+              ref: inputRef,
+              id: inputId,
+              className: 'dshshot-settings-input',
+              type: 'text',
+              readOnly: recording,
+              value: recording ? '' : (enabled ? draft : ''),
+              placeholder: placeholder,
+              autoComplete: 'off',
+              autoCorrect: 'off',
+              autoCapitalize: 'off',
+              spellCheck: false,
+              'data-recording': recording ? 'true' : 'false',
+              'aria-invalid': currentMessage !== '' ? 'true' : 'false',
+              'aria-describedby': describedBy,
+              disabled: disabled || !enabled,
+              onChange: handleDraftChange,
+              onBlur: handleShortcutBlur,
+              onKeyDown: handleShortcutKeyDown,
+            }),
+            h('button', {
+              type: 'button',
+              className: 'dshshot-settings-record',
+              'aria-pressed': recording ? 'true' : 'false',
+              disabled: disabled || !enabled,
+              onMouseDown: function (event) { event.preventDefault() },
+              onClick: toggleRecording,
+            }, recording ? t('settings.cancelRecording') : t('settings.record')),
+            h('button', {
+              type: 'button',
+              className: 'dshshot-settings-link',
+              disabled: disabled,
+              onClick: resetDefault,
+            }, t('settings.resetDefault'))),
+          h('p', { id: inputHintId, className: 'dshshot-settings-hint' }, t('settings.shortcutHint')),
+          h('span', { className: 'dshshot-settings-sr-only', role: 'status', 'aria-live': 'polite' },
+            recording ? t('settings.recordingPlaceholder') : ''),
+          currentMessage !== '' ? h('p', { id: inputErrorId, className: 'dshshot-settings-error', role: 'alert' }, currentMessage) : null),
+        h('div', { className: 'dshshot-settings-footer' },
+          h('button', {
+            type: 'button',
+            className: 'dshshot-settings-save',
+            disabled: disabled || !dirty || (enabled && (draft.trim() === '' || parsedDraft === null)),
+            onClick: function () { void save() },
+          }, saving ? t('settings.saving') : t('settings.save')),
+          footerText !== ''
+            ? h('p', {
+              className: 'dshshot-settings-notice',
+              'data-kind': footerKind,
+              role: footerKind === 'error' ? 'alert' : 'status',
+            }, footerText)
+            : null))
+    }
+
     function createStore(ctx, t) {
       let state = Object.freeze({ phase: 'idle', editor: null, toast: null })
       const listeners = new Set()
@@ -677,6 +1417,7 @@ window.__ModuleLoader__.load({
           return function () { listeners.delete(listener) }
         },
         getSnapshot() { return state },
+        dismissToast,
         setTarget(next) { target = next },
         startPolling() {
           if (pollingStopped || pollTimer !== null) return
@@ -880,7 +1621,7 @@ window.__ModuleLoader__.load({
       useEffect(function () {
         const timer = setTimeout(function () { store.dismissToast(toast.id) }, 7000)
         return function () { clearTimeout(timer) }
-      }, [toast.id])
+      }, [toast.id, store])
       return h('div', { className: 'dshshot-toast', 'data-kind': toast.kind, role: toast.kind === 'error' ? 'alert' : 'status' },
         h('span', null, toast.text),
         h('button', { type: 'button', onClick: function () { store.dismissToast(toast.id) }, 'aria-label': t('toast.dismiss'), title: t('toast.dismiss') }, '×'))
@@ -1588,6 +2329,7 @@ window.__ModuleLoader__.load({
           return ctx.locale.register(NS, { en: en, zh: zh, ja: en, es: en, fr: en, de: en, ru: en, pt: en })
         }, 'dsh-screenshot: locale')
         const store = createStore(ctx, t)
+        const shortcuts = typeof ctx.get === 'function' ? ctx.get('shortcuts') : undefined
         ctx.effect(function () { return function () { store.dispose() } }, 'dsh-screenshot: editor store')
         store.startPolling()
         ctx.slots.inject('conversation.input.left', function () {
@@ -1606,6 +2348,14 @@ window.__ModuleLoader__.load({
             locale: NS,
             inject: function () { return { store: store } },
           }, ScreenshotLayer)
+        })
+        ctx.slots.inject('plugins.bundle.config', function () {
+          return ctx.slots.register({
+            name: 'plugins.bundle.config',
+            key: '@local/dsh-screenshot',
+            locale: NS,
+            inject: function () { return { shortcuts: shortcuts } },
+          }, ShortcutSettings)
         })
       },
     }

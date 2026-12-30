@@ -27,8 +27,10 @@ const PNG_SIGNATURE = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 const DEFAULT_SAVE_DIR = 'E:\\dsh\\screenshots'
 const DEFAULT_TEMP_DIR = 'E:\\dsh\\.dsh-screenshot-tmp'
 const DEFAULT_HOTKEY = 'Alt+Shift+A'
+const HOTKEY_MODIFIER_ORDER = ['Ctrl', 'Alt', 'Shift', 'Win']
 const CAPTURE_TIMEOUT_MS = 610_000
 const ORPHAN_TEMP_AGE_MS = 30 * 60 * 1000
+const RECORD_PAUSE_LIMIT_MS = 30_000
 
 class RequestFailure extends Error {
   constructor(status, code, message) {
@@ -108,6 +110,43 @@ function isInside(parent, candidate) {
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative)
 }
 
+function parseHotkeyValue(value) {
+  if (typeof value !== 'string') return { valid: false, hotkey: '', enabled: false }
+  const trimmed = value.trim()
+  if (trimmed === '') return { valid: true, hotkey: '', enabled: false }
+  const parts = trimmed.split('+').map((part) => part.trim())
+  if (parts.length < 2 || parts.some((part) => part === '')) {
+    return { valid: false, hotkey: '', enabled: false }
+  }
+  const modifiers = new Set()
+  let key = ''
+  for (let index = 0; index < parts.length; index += 1) {
+    const part = parts[index]
+    const lower = part.toLowerCase()
+    let modifier = ''
+    if (lower === 'ctrl' || lower === 'control') modifier = 'Ctrl'
+    else if (lower === 'alt') modifier = 'Alt'
+    else if (lower === 'shift') modifier = 'Shift'
+    else if (lower === 'win' || lower === 'windows') modifier = 'Win'
+    if (modifier !== '') {
+      modifiers.add(modifier)
+      continue
+    }
+    if (index !== parts.length - 1 || key !== '') {
+      return { valid: false, hotkey: '', enabled: false }
+    }
+    if (/^[a-z0-9]$/i.test(part)) key = part.toUpperCase()
+    else if (/^f([1-9]|1\d|2[0-4])$/i.test(part)) key = part.toUpperCase()
+    else if (lower === 'space') key = 'Space'
+    else return { valid: false, hotkey: '', enabled: false }
+  }
+  if (modifiers.size === 0 || key === '') {
+    return { valid: false, hotkey: '', enabled: false }
+  }
+  const canonical = HOTKEY_MODIFIER_ORDER.filter((modifier) => modifiers.has(modifier)).concat(key).join('+')
+  return { valid: true, hotkey: canonical, enabled: true }
+}
+
 async function cleanupOldFiles(directory, maxAgeMs) {
   try {
     const entries = await fsp.readdir(directory, { withFileTypes: true })
@@ -154,6 +193,7 @@ function startHelper(options, helperArgs) {
 }
 
 export function apply(ctx, config) {
+  const instanceStartedAt = Date.now()
   const raw = config !== null && typeof config === 'object' ? config : {}
   const saveDir = normalizeDirectory(raw.saveDir, DEFAULT_SAVE_DIR)
   const tempDir = normalizeDirectory(raw.tempDir, DEFAULT_TEMP_DIR)
@@ -161,8 +201,9 @@ export function apply(ctx, config) {
   const helperPath = HELPER_PATH
   let active = null
   let disposed = false
-  const configuredHotkey = typeof raw.hotkey === 'string' ? raw.hotkey.trim() : DEFAULT_HOTKEY
-  const hotkey = configuredHotkey === '' ? '' : (configuredHotkey || DEFAULT_HOTKEY)
+  const rawHotkey = typeof raw.hotkey === 'string' ? raw.hotkey : DEFAULT_HOTKEY
+  const parsedHotkey = parseHotkeyValue(rawHotkey)
+  const hotkey = parsedHotkey.hotkey
   const hotkeyDir = path.join(tempDir, 'hotkey-outbox')
   const hotkeyFiles = {
     lang: path.join(tempDir, 'hotkey-lang.txt'),
@@ -173,6 +214,8 @@ export function apply(ctx, config) {
   let hotkeyChild = null
   let heartbeatTimer = null
   let lastHotkeyStart = 0
+  let hotkeyPaused = false
+  let recordPauseTimer = null
 
   const tempFiles = (id) => ({
     image: path.join(tempDir, `capture-${id}.png`),
@@ -185,7 +228,7 @@ export function apply(ctx, config) {
   }
 
   async function startHotkeyDaemon() {
-    if (disposed || hotkey === '' || process.platform !== 'win32' || !fs.existsSync(helperPath)) return
+    if (disposed || hotkeyPaused || hotkey === '' || process.platform !== 'win32' || !fs.existsSync(helperPath)) return
     lastHotkeyStart = Date.now()
     try {
       await fsp.mkdir(tempDir, { recursive: true })
@@ -195,7 +238,7 @@ export function apply(ctx, config) {
       await fsp.writeFile(hotkeyFiles.lang, 'zh')
       await fsp.writeFile(hotkeyFiles.heartbeat, String(Date.now()))
       void cleanupOldFiles(hotkeyDir, ORPHAN_TEMP_AGE_MS)
-      if (disposed || hotkeyChild !== null) return
+      if (disposed || hotkeyPaused || hotkeyChild !== null) return
       const child = spawn(helperPath, [
         '--hotkey', hotkey,
         '--hotkey-dir', hotkeyDir,
@@ -226,6 +269,49 @@ export function apply(ctx, config) {
     }
   }
 
+  async function stopHotkeyDaemon() {
+    const daemon = hotkeyChild
+    if (daemon === null) return
+    try { await fsp.writeFile(hotkeyFiles.stop, 'stop') } catch { /* the daemon may already be gone */ }
+    await new Promise((resolve) => {
+      let settled = false
+      const finish = () => {
+        if (settled) return
+        settled = true
+        resolve()
+      }
+      daemon.once('exit', finish)
+      const timer = setTimeout(finish, 4500)
+      if (typeof timer.unref === 'function') timer.unref()
+    })
+    if (hotkeyChild === daemon) {
+      try { daemon.kill() } catch { /* already gone */ }
+    }
+    hotkeyChild = null
+  }
+
+  async function setRecordingPause(paused) {
+    if (recordPauseTimer !== null) {
+      clearTimeout(recordPauseTimer)
+      recordPauseTimer = null
+    }
+    if (paused) {
+      hotkeyPaused = true
+      recordPauseTimer = setTimeout(() => {
+        recordPauseTimer = null
+        if (!hotkeyPaused) return
+        hotkeyPaused = false
+        if (!disposed && hotkey !== '') void startHotkeyDaemon()
+      }, RECORD_PAUSE_LIMIT_MS)
+      if (typeof recordPauseTimer.unref === 'function') recordPauseTimer.unref()
+      await stopHotkeyDaemon()
+      return { paused: true }
+    }
+    hotkeyPaused = false
+    if (!disposed && hotkey !== '') await startHotkeyDaemon()
+    return { paused: false }
+  }
+
   async function pollHotkey(lang) {
     const normalizedLang = lang === 'en' ? 'en' : 'zh'
     let hotkeyError = ''
@@ -234,8 +320,8 @@ export function apply(ctx, config) {
         await fsp.mkdir(tempDir, { recursive: true })
         await fsp.writeFile(hotkeyFiles.lang, normalizedLang)
       } catch { /* the daemon falls back to its previous language */ }
-      if (hotkeyChild === null && Date.now() - lastHotkeyStart > 3000) void startHotkeyDaemon()
-      if (hotkeyChild === null) {
+      if (hotkeyChild === null && !hotkeyPaused && Date.now() - lastHotkeyStart > 3000) void startHotkeyDaemon()
+      if (hotkeyChild === null && !hotkeyPaused) {
         if (Date.now() - lastHotkeyStart > 4000) hotkeyError = 'error stopped'
       } else {
         try {
@@ -290,6 +376,55 @@ export function apply(ctx, config) {
       if (event !== null) return { event, hotkeyError, hotkey }
     }
     return { event: null, hotkeyError, hotkey }
+  }
+
+  async function hotkeyRegistrationState() {
+    if (hotkey === '') return 'off'
+    if (process.platform !== 'win32' || !fs.existsSync(helperPath)) return 'unavailable'
+    try {
+      const stat = await fsp.stat(hotkeyFiles.status)
+      if (stat.mtimeMs < instanceStartedAt - 50) return 'pending'
+      const value = (await fsp.readFile(hotkeyFiles.status, 'utf8')).trim()
+      if (value === 'ok ' + hotkey) return 'ok'
+      if (value.startsWith('error')) return 'error'
+    } catch { /* registration has not reported yet */ }
+    if (hotkeyChild === null && Date.now() - instanceStartedAt > 4000) return 'unavailable'
+    return 'pending'
+  }
+
+  async function settingsSnapshot() {
+    const editor = typeof ctx.get === 'function' ? ctx.get('configEditor') : undefined
+    const entry = ctx.fiber && ctx.fiber.entry ? ctx.fiber.entry : undefined
+    const configurable = Boolean(entry && editor && typeof editor.edit === 'function')
+    return {
+      hotkey: parsedHotkey.hotkey,
+      enabled: parsedHotkey.enabled,
+      valid: parsedHotkey.valid,
+      defaultHotkey: DEFAULT_HOTKEY,
+      configurable,
+      status: await hotkeyRegistrationState(),
+    }
+  }
+
+  async function saveHotkey(value) {
+    const parsed = parseHotkeyValue(value)
+    if (!parsed.valid) {
+      throw new RequestFailure(422, 'invalid-hotkey', 'Enter a shortcut with Ctrl, Alt, Shift, or Win plus a supported key.')
+    }
+    const editor = typeof ctx.get === 'function' ? ctx.get('configEditor') : undefined
+    const entry = ctx.fiber && ctx.fiber.entry ? ctx.fiber.entry : undefined
+    if (!entry || !editor || typeof editor.edit !== 'function') {
+      throw new RequestFailure(503, 'settings-unavailable', 'Shortcut settings cannot be saved in this profile.')
+    }
+    if (parsedHotkey.valid && parsed.hotkey === parsedHotkey.hotkey) {
+      return { saved: false, hotkey: parsed.hotkey }
+    }
+    try {
+      await editor.edit(entry, (current) => ({ ...current, hotkey: parsed.hotkey }))
+    } catch (error) {
+      throw new RequestFailure(500, 'write-failed', error?.message ? String(error.message) : 'Could not save the shortcut.')
+    }
+    return { saved: true, hotkey: parsed.hotkey }
   }
 
   async function capture(lang) {
@@ -454,7 +589,7 @@ export function apply(ctx, config) {
       platform: process.platform,
       helperReady: process.platform === 'win32' && fs.existsSync(helperPath),
       saveDir,
-      version: '0.2.0',
+      version: '0.3.1',
       active: active !== null,
       hotkey: hotkey,
       hotkeyActive: hotkeyChild !== null,
@@ -518,31 +653,31 @@ export function apply(ctx, config) {
     }),
   }), 'dsh-screenshot: hotkey poll route')
 
+  ctx.effect(() => ctx.connection.fetch.register({
+    path: `${ROUTE_BASE}/settings`,
+    methods: ['POST'],
+    requestBody: 'buffered',
+    fetch: (request) => route('settings', request, async () => {
+      const body = await readJsonObject(request)
+      if (body.action === 'write') return saveHotkey(body.hotkey)
+      if (body.action === 'record-start') return setRecordingPause(true)
+      if (body.action === 'record-stop') return setRecordingPause(false)
+      return settingsSnapshot()
+    }),
+  }), 'dsh-screenshot: shortcut settings route')
+
   ctx.effect(() => async () => {
     disposed = true
+    if (recordPauseTimer !== null) {
+      clearTimeout(recordPauseTimer)
+      recordPauseTimer = null
+    }
+    hotkeyPaused = false
     if (heartbeatTimer !== null) {
       clearInterval(heartbeatTimer)
       heartbeatTimer = null
     }
-    const daemon = hotkeyChild
-    if (daemon !== null) {
-      try { await fsp.writeFile(hotkeyFiles.stop, 'stop') } catch { /* the daemon may already be gone */ }
-      await new Promise((resolve) => {
-        let settled = false
-        const finish = () => {
-          if (settled) return
-          settled = true
-          resolve()
-        }
-        daemon.once('exit', finish)
-        const timer = setTimeout(finish, 4500)
-        if (typeof timer.unref === 'function') timer.unref()
-      })
-      if (hotkeyChild === daemon) {
-        try { daemon.kill() } catch { /* already gone */ }
-      }
-      hotkeyChild = null
-    }
+    await stopHotkeyDaemon()
     const record = active
     if (record === null) return
     try { await fsp.writeFile(record.files.cancel, 'cancel', { flag: 'wx' }) } catch { /* helper may already be leaving */ }

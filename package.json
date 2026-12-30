@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-screenshot",
-  "version": "0.2.0",
+  "version": "0.3.1",
   "private": true,
   "description": "Windows desktop screenshot plugin for DSH: capture a region or window, annotate it, then attach it to the current chat, copy it, or save it as PNG.",
   "type": "module",
@@ -9,6 +9,9 @@
     "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
+  },
+  "scripts": {
+    "test": "node test/client-regression.mjs && node test/host-settings.mjs && node test/hotkey-recording.mjs"
   },
   "files": [
     "index.js",
@@ -29,7 +32,8 @@
       "platform": "web",
       "immediately": true,
       "inject": [
-        "@deepseek-ai/dsh-client-ui-conversation"
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
       ]
     }
   }
